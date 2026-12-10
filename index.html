@@ -515,6 +515,35 @@ html, body, .app-shell { background: var(--paper); }
 .map-card { background: rgba(255,253,248,.97); }
 .map-card-go { color: var(--accent); }
 
+/* Parcours des billets */
+.tk-route { margin-bottom: 18px; }
+.tk-head { width: 100%; display: flex; align-items: center; justify-content: space-between; text-align: left; background: none; border: none; padding: 0 2px 8px; cursor: pointer; color: var(--ink); }
+.tk-title { font-family: var(--serif); font-size: 20px; font-weight: 800; }
+.tk-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.tk-chev { width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; font-size: 16px; color: var(--muted); }
+.tk-counts { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.tk-count { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+.tk-list { display: flex; flex-direction: column; gap: 8px; }
+.tk-row { display: grid; grid-template-columns: 46px 1fr auto; gap: 10px; align-items: start; background: var(--surface); border-radius: 16px; padding: 12px; box-shadow: var(--sh-1); }
+.tk-date { font-family: var(--serif); font-weight: 800; font-size: 13px; color: var(--accent); line-height: 1.2; padding-top: 1px; }
+.tk-r { font-weight: 700; font-size: 13.5px; line-height: 1.25; }
+.tk-t { font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+.tk-n { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+.tk-side { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.tk-chip { border: none; border-radius: 999px; font-size: 10.5px; font-weight: 700; padding: 4px 9px; cursor: pointer; white-space: nowrap; }
+.tk-add { border: 1.5px dashed #CFC4AB; background: none; color: var(--muted); border-radius: 10px; font-size: 11px; font-weight: 600; padding: 4px 9px; cursor: pointer; }
+.tk-thumb { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; box-shadow: var(--sh-1); cursor: pointer; }
+.tk-guide { margin-top: 8px; background: var(--surface-2); border-radius: 12px; padding: 8px 10px; }
+.tk-guide summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--ink-soft); list-style: none; }
+.tk-guide summary::-webkit-details-marker { display: none; }
+.tk-guide ol { margin: 8px 0 2px; padding-left: 18px; font-size: 12px; line-height: 1.5; color: var(--ink-soft); }
+.tk-guide li { margin-bottom: 5px; }
+.tk-viewer { position: fixed; inset: 0; z-index: 200; background: rgba(20,18,14,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; }
+.tk-viewer img { max-width: 100%; max-height: 74vh; border-radius: 12px; background: #fff; }
+.tk-vbar { display: flex; gap: 8px; }
+.tk-vbar button { border: none; border-radius: 12px; padding: 10px 16px; font-weight: 700; font-size: 13px; background: #fff; color: var(--ink); cursor: pointer; }
+
+
 
 </style>
 </head>
@@ -3090,6 +3119,136 @@ function ResaChecklist() {
   );
 }
 
+/* ── Parcours des billets : quel billet pour quel trajet ── */
+const TKSTAT = {
+  ok: ["✅", "Réservé", "#5F7F4E", "#EEF2E6"],
+  ex: ["🔁", "À échanger", "#A8501E", "#FBEEDD"],
+  site: ["🛒", "Sur place", "#3F6C94", "#E8EFF6"],
+  todo: ["⏳", "À réserver", "#C0392B", "#FBEDE8"],
+  vol: ["✈️", "Vol", "#4A4F63", "#ECECF1"]
+};
+const TKORDER = ["ok", "ex", "site", "todo", "vol"];
+const TKROUTE = [
+  { id: "f1", d: "1 jan", r: "Singapour T1 → Taipei T1", t: "Vol Scoot · 12h30 → 17h05", s: "vol", n: "Passeport + carte d'embarquement · EasyCard à l'arrivée" },
+  { id: "f2", d: "3 jan", r: "Taipei → Tokyo Haneda", t: "Vol Peach · 20h55 → 00h50", s: "vol", n: "Arrivée après minuit, donc le 4 jan" },
+  { id: "tl", d: "4 jan", r: "teamLab Planets · 15h", t: "Entrée datée", s: "ok", n: "QR de l'e-mail de confirmation, à montrer à l'entrée" },
+  { id: "mo", d: "4 jan", r: "Mori Art Museum + Tokyo City View", t: "Billet combiné ¥4 500", s: "todo", n: "Date + créneau obligatoires" },
+  { id: "rc", d: "6 jan", r: "Shinjuku → Hakone-Yumoto", t: "Romancecar 08:31 · voiture 4, sièges 2A-2B", s: "ok", n: "Voucher Klook à montrer au contrôleur (gardé hors ligne)" },
+  { id: "hf", d: "6-7 jan", r: "Hakone Free Pass 2 jours", t: "Odakyu A/R + bus/téléphérique de la zone", s: "todo", n: "À échanger ensuite à Shinjuku avec le QR Klook" },
+  { id: "kt", d: "7 jan", r: "Odawara → Tokyo → Nagano", t: "Kodama 808 11:14 puis Hokuriku 12:24 · ¥8 250 / pers", s: "ex", n: "Retirer les billets papier au distributeur JR avec le QR code" },
+  { id: "ng", d: "7 jan", r: "Nagano → Yudanaka", t: "Nagaden 14:27 → 15:12", s: "site", n: "Billet à la gare (pas de Suica) · siège réservé en option ¥300" },
+  { id: "nu", d: "9 jan", r: "Nagano → Ueno", t: "Shinkansen départ 11:20-11:50", s: "todo", n: "Week-end de 3 jours : à réserver dès que possible" },
+  { id: "sk", d: "9 jan", r: "Ueno → Narita T1", t: "Skyliner · 2 adultes · ¥4 620 payé", s: "ex", n: "QR à échanger contre les billets à Keisei Ueno (guichet ou distributeur) avant d'embarquer" },
+  { id: "f3", d: "9 jan", r: "Narita T1 → Sapporo CTS", t: "Vol Peach · 16h50 → 18h40", s: "vol", n: "Viser l'arrivée à Narita vers 14h35 au plus tard" },
+  { id: "ot", d: "11 jan", r: "Sapporo → Otaru", t: "JR · ~¥750", s: "site", n: "Guichet ou distributeur le matin" },
+  { id: "nb", d: "12 jan", r: "Sapporo → Noboribetsu", t: "Hokuto ou Suzuran · ~¥4 800 A/R", s: "todo", n: "Ouvre le 12 déc à 10h JST" },
+  { id: "kp", d: "12 jan", r: "Kappa Liner → Hoheikyo", t: "Bus du 13 jan · ¥1 460 en ligne", s: "todo", n: "À réserver avant 17h le 12 jan" },
+  { id: "kn", d: "16 jan", r: "Kyoto → Nara → Osaka", t: "Kintetsu · ~¥760 + ~¥680", s: "site", n: "Billets aux distributeurs · casiers à Kintetsu-Nara" },
+  { id: "nk", d: "17 jan", r: "Namba → Kansai Airport", t: "Nankai · ~¥1 430 (Rapi:t ~¥1 970)", s: "site", n: "Guichet Nankai, pas JR" },
+  { id: "f4", d: "17 jan", r: "Kansai → Singapour", t: "Vol Peach · 18h40 → 00h55", s: "vol", n: "Arrivée le 18 jan" }
+];
+const TKGUIDE = {
+ "rc": [
+  "Sortie Ouest de Shinjuku, niveau B1 : le Centre touristique Odakyu échange le Free Pass (ouvert dès 8h). Prévoir de la marge avant le 08:31.",
+  "Gros chantier à Shinjuku : escaliers et escalators ont été déplacés, suivre les panneaux « Odakyu ».",
+  "Romancecar : repérer voiture 4 (sièges 2A-2B) indiquée sur le sol du quai.",
+  "Hakone-Yumoto : changer pour le petit train Hakone Tozan jusqu'à Gora (compris dans le Free Pass)."
+ ],
+ "kt": [
+  "Odawara : depuis les voies Odakyu / Hakone Tozan, suivre « JR / Shinkansen » jusqu'à la sortie Ouest, 1er étage : portique du Tokaido Shinkansen (Kodama).",
+  "Tokyo : le Kodama arrive sur les quais 14-19. Le Hokuriku part des quais 20-23 : suivre les panneaux verts « Tohoku / Hokuriku / Hokkaido Shinkansen » et passer le portique de correspondance, sans sortir de la gare.",
+  "Nagano : après les portiques Shinkansen, sortie Zenkoji (voir la ligne suivante)."
+ ],
+ "ng": [
+  "Gare de Nagano : prendre la sortie Zenkoji (à droite en sortant des portiques Shinkansen, ~1 min).",
+  "Descendre l'escalator à droite, puis à gauche : le guichet Nagaden est en bas. Les quais sont en sous-sol.",
+  "Tu cherches le Nagaden 14:27 vers Yudanaka."
+ ],
+ "sk": [
+  "Quitter le Shinkansen à Ueno (quais profonds) : escalators jusqu'aux portiques JR, puis sortie Shinobazu.",
+  "Keisei Ueno est une gare séparée, à ~3-5 min à pied vers le sud : en sortant de Shinobazu, suivre les panneaux « Keisei / Skyliner ».",
+  "Dans Keisei Ueno, B1, côté nord des portiques : guichet Skyliner et distributeurs. C'est ici que tu échanges ton QR code contre les billets.",
+  "Repérer ton quai « Narita Airport » (Skyliner) et ton train."
+ ],
+ "f3": [
+  "Skyliner : arrivée à Narita Airport Terminal 1, niveau B1.",
+  "Peach décolle de T1 (pas T3). Après les portiques, suivre « Domestic departures » vers le 1er étage, aile Sud : bornes d'enregistrement au fond de l'aile Sud.",
+  "Enregistrement 90 à 30 min avant le vol, contrôle de sûreté au plus tard 25 min avant. Vol 16h50 : être aux bornes vers 15h20."
+ ],
+ "kn": [
+  "Kyoto : Kintetsu Kyoto est dans le bâtiment de la gare, côté sud (Hachijo), 2e étage. Depuis JR, passer les portiques puis la sortie Hachijo Ouest et suivre « Kintetsu Line Platform ».",
+  "Kintetsu-Nara → Osaka-Namba : Rapid Service direct, ~37 min.",
+  "Osaka-Namba (Kintetsu) est une gare différente de Nankai Namba : voir la ligne du 17 jan."
+ ],
+ "nk": [
+  "De Kintetsu Osaka-Namba à Nankai Namba : suivre le passage souterrain et les panneaux « Nankai » (4 à 11 min à pied).",
+  "Nankai Namba : portique Nord au 3e étage, portiques Centre et Sud au 2e. Les portiques Nankai sont à côté de ceux de JR à Kansai Airport, bien prendre ceux de Nankai.",
+  "Rapi:t : environ 34-38 min vers l'aéroport."
+ ]
+};
+function tkLoad(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+function TicketRoute() {
+  const mh = React.createElement;
+  const [st, setSt] = useState(() => { const o = {}; TKROUTE.forEach(l => { o[l.id] = tkLoad("tkst-" + l.id, l.s); }); return o; });
+  const [imgs, setImgs] = useState(() => { const o = {}; TKROUTE.forEach(l => { const v = tkLoad("tkimg-" + l.id, null); if (v) o[l.id] = v; }); return o; });
+  const [view, setView] = useState(null);
+  const [open, setOpen] = useState(true);
+  const fileRef = useRef(null);
+  const target = useRef(null);
+  const cycle = id => {
+    const cur = st[id], nx = TKORDER[(TKORDER.indexOf(cur) + 1) % TKORDER.length];
+    setSt(Object.assign({}, st, { [id]: nx }));
+    try { localStorage.setItem("tkst-" + id, nx); } catch (e) {}
+  };
+  const pick = id => { target.current = id; fileRef.current && fileRef.current.click(); };
+  const onFile = async f => {
+    const id = target.current; if (!f || !id) return;
+    try {
+      const url = await compressImage(f);
+      try { localStorage.setItem("tkimg-" + id, url); } catch (e) { alert("Stockage plein sur ce navigateur."); return; }
+      setImgs(Object.assign({}, imgs, { [id]: url }));
+    } catch (e) { alert("Impossible de lire cette image."); }
+  };
+  const drop = id => {
+    if (!confirm("Retirer cette image ?")) return;
+    try { localStorage.removeItem("tkimg-" + id); } catch (e) {}
+    const c = Object.assign({}, imgs); delete c[id]; setImgs(c); setView(null);
+  };
+  const counts = {}; TKROUTE.forEach(l => { counts[st[l.id]] = (counts[st[l.id]] || 0) + 1; });
+  return mh("div", { className: "tk-route" },
+    mh("input", { ref: fileRef, type: "file", accept: "image/*", style: { display: "none" }, onChange: e => { onFile(e.target.files && e.target.files[0]); e.target.value = ""; } }),
+    mh("button", { className: "tk-head", onClick: () => setOpen(!open) },
+      mh("div", null,
+        mh("div", { className: "tk-title" }, "Parcours des billets"),
+        mh("div", { className: "tk-sub" }, "Un billet par trajet, dans l'ordre du voyage")),
+      mh("span", { className: "tk-chev" }, open ? "–" : "+")),
+    mh("div", { className: "tk-counts" }, TKORDER.filter(k => counts[k]).map(k =>
+      mh("span", { key: k, className: "tk-count", style: { color: TKSTAT[k][2], background: TKSTAT[k][3] } }, TKSTAT[k][0] + " " + counts[k]))),
+    open && mh("div", { className: "tk-list" }, TKROUTE.map(l => {
+      const S2 = TKSTAT[st[l.id]];
+      return mh("div", { key: l.id, className: "tk-row" },
+        mh("div", { className: "tk-date" }, l.d),
+        mh("div", { className: "tk-body" },
+          mh("div", { className: "tk-r" }, l.r),
+          mh("div", { className: "tk-t" }, l.t),
+          mh("div", { className: "tk-n" }, l.n),
+          TKGUIDE[l.id] && mh("details", { className: "tk-guide" },
+            mh("summary", null, "🧭 En gare : où aller"),
+            mh("ol", null, TKGUIDE[l.id].map((s, i) => mh("li", { key: i }, s))))),
+        mh("div", { className: "tk-side" },
+          mh("button", { className: "tk-chip", style: { color: S2[2], background: S2[3] }, onClick: () => cycle(l.id), title: "Toucher pour changer le statut" }, S2[0] + " " + S2[1]),
+          imgs[l.id]
+            ? mh("img", { className: "tk-thumb", src: imgs[l.id], alt: "Billet", onClick: () => setView(l.id) })
+            : mh("button", { className: "tk-add", onClick: () => pick(l.id) }, "📎 QR")));
+    })),
+    view && mh("div", { className: "tk-viewer", onClick: () => setView(null) },
+      mh("img", { src: imgs[view], alt: "Billet", onClick: e => e.stopPropagation() }),
+      mh("div", { className: "tk-vbar", onClick: e => e.stopPropagation() },
+        mh("button", { onClick: () => { pick(view); setView(null); } }, "Remplacer"),
+        mh("button", { onClick: () => drop(view) }, "Retirer"),
+        mh("button", { onClick: () => setView(null) }, "Fermer"))));
+}
+
 function TicketsTab() {
   const [meta, setMeta] = useState(null);
   const [images, setImages] = useState({});
@@ -3161,7 +3320,7 @@ function TicketsTab() {
     style: {
       padding: "16px 16px 100px"
     }
-  }, /*#__PURE__*/React.createElement(ResaChecklist, null), /*#__PURE__*/React.createElement("input", {
+  }, /*#__PURE__*/React.createElement(TicketRoute, null), /*#__PURE__*/React.createElement(ResaChecklist, null), /*#__PURE__*/React.createElement("input", {
     ref: fileRef,
     type: "file",
     accept: "image/*",
