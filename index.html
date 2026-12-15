@@ -540,6 +540,7 @@ html, body, .app-shell { background: var(--paper); }
 .tk-guide li { margin-bottom: 5px; }
 .snd-btn { position: absolute; right: 2px; top: 66px; width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(90,60,30,.15); background: rgba(255,253,248,.85); font-size: 16px; line-height: 1; cursor: pointer; padding: 0; z-index: 3; }
 .snd-btn:active { transform: scale(.92); }
+.snd-toast { position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); z-index: 9999; background: #1D2230; color: #fff; padding: 12px 14px; border-radius: 12px; font-size: 13px; line-height: 1.4; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
 .tk-viewer { position: fixed; inset: 0; z-index: 200; background: rgba(20,18,14,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; }
 .tk-viewer img { max-width: 100%; max-height: 74vh; border-radius: 12px; background: #fff; }
 .tk-vbar { display: flex; gap: 8px; }
@@ -4282,8 +4283,14 @@ const SND = (function () {
     if (ctx) { if (ctx.state === "suspended") ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ctx = new AC();
-    master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
-    sfxG = ctx.createGain(); sfxG.gain.value = 0.5; sfxG.connect(master);
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 6; comp.connect(ctx.destination);
+    master = ctx.createGain(); master.gain.value = 1.0; master.connect(comp);
+    sfxG = ctx.createGain(); sfxG.gain.value = 1.3; sfxG.connect(master);
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+    try { // iOS : un élément <audio> actif fait passer le son en catégorie « média » (ignore le commutateur silencieux)
+      const wav = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+      const a = document.createElement("audio"); a.src = wav; a.loop = true; a.setAttribute("playsinline", ""); a.volume = 0.01; a.play().catch(function () {}); window.__sndKeep = a;
+    } catch (e) {}
     musG = ctx.createGain(); musG.gain.value = 0.0; musG.connect(master);
     // réverbération synthétique
     const len = ctx.sampleRate * 2.4, buf = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -4327,9 +4334,9 @@ const SND = (function () {
   function applyMode() {
     if (!ctx) return;
     const t = ctx.currentTime;
-    sfxG.gain.setTargetAtTime(mode >= 1 ? 0.5 : 0, t, 0.05);
+    sfxG.gain.setTargetAtTime(mode >= 1 ? 1.3 : 0, t, 0.05);
     if (mode >= 2 && !document.hidden) {
-      musG.gain.setTargetAtTime(0.5, t, 0.8); startPad(); nextT = Math.max(nextT, t + 0.2);
+      musG.gain.setTargetAtTime(0.9, t, 0.8); startPad(); nextT = Math.max(nextT, t + 0.2);
       if (!timer) timer = setInterval(sched, 350);
     } else {
       musG.gain.setTargetAtTime(0, t, 0.4); stopPad(); if (timer) { clearInterval(timer); timer = null; }
@@ -4356,7 +4363,8 @@ const SND = (function () {
     mode: () => mode,
     fx(name) { if (mode < 1) return; init(); if (!ctx || !FX[name]) return; if (ctx.state === "suspended") ctx.resume(); FX[name](ctx.currentTime + 0.01); },
     cycle() { mode = (mode + 1) % 3; try { localStorage.setItem("snd-mode", mode); } catch (e) {} init(); applyMode(); if (mode >= 1) FX.ok(ctx.currentTime + 0.02); return mode; },
-    wake() { if (mode >= 1) { init(); applyMode(); } }
+    wake() { if (mode >= 1) { init(); applyMode(); } },
+    state: () => (ctx ? ctx.state : "none")
   };
 })();
 // effets déclenchés par délégation (aucun câblage bouton par bouton)
@@ -4377,7 +4385,17 @@ function SoundBtn() {
   const L = ["🔇", "🔔", "🎵"], T = ["Son coupé", "Effets sonores", "Effets + musique"];
   return React.createElement("button", {
     className: "snd-btn", "data-snd": "1", "aria-label": T[m], title: T[m],
-    onClick: () => setM(SND.cycle())
+    onClick: () => {
+      const nm = SND.cycle(); setM(nm);
+      setTimeout(() => {
+        const s = SND.state();
+        if (nm >= 1 && s !== "running") {
+          const d = document.createElement("div"); d.className = "snd-toast";
+          d.textContent = "Son bloqué par le navigateur. Vérifie le volume, le mode silencieux, ou ouvre la page dans Safari / Chrome.";
+          document.body.appendChild(d); setTimeout(() => d.remove(), 5000);
+        }
+      }, 400);
+    }
   }, L[m]);
 }
 
