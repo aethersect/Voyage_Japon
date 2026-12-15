@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
 <title>Voyage Japon</title>
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta name="claude:search" content="Interactive trip companion for a 24-day journey through Singapore, Taiwan and Japan: an animated map of the route with trains and flights, a day-by-day programme, stage details, transport and ticket checklists, and packing lists. Warm, minimal travel-journal look, built for a phone; tap a stage on the map to see its details." />
 
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -3987,7 +3988,7 @@ function MapTab(props) {
   });
 
   const current = play && play.i < MAPLEGS.length ? MAPLEGS[play.i] : null;
-  React.useEffect(() => { if (play && play.i > 0) SND.fx("step"); }, [play && play.i]);
+  React.useEffect(() => { if (!play) return; if (play.i < MAPLEGS.length) SND.leg(MAPLEGS[play.i].mode); else SND.fx("arrive"); }, [play && play.i]);
   const st = sel === "RON" ? MAPRON : sel ? STAGES.find(s => s.code === sel) : null;
 
   /* véhicule de lecture */
@@ -4213,7 +4214,7 @@ function TripCompanion() {
       /*#__PURE__*/React.createElement("div", { className: "hdr-row" },
         /*#__PURE__*/React.createElement("div", null,
           /*#__PURE__*/React.createElement("h1", { className: "hdr-title" }, "SIN → TPE → 日本"),
-          /*#__PURE__*/React.createElement("p", { className: "hdr-sub" }, "25 déc 2026 → 18 jan 2027 · 2 voyageurs")
+          /*#__PURE__*/React.createElement("p", { className: "hdr-sub" }, "25 déc 2026 → 18 jan 2027 · 2 voyageurs · v15.12-son2")
         ),
         React.createElement(SoundBtn, null),
         isLive
@@ -4270,101 +4271,200 @@ function TripCompanion() {
     )
   );
 }
-/* ═══ SON : effets + musique générative (WebAudio, aucun fichier) ═══ */
+/* ═══ SON v2 : sound design synthétisé (cordes pincées, flûte, taiko, bruits de transport) ═══ */
 const SND = (function () {
-  let ctx = null, master, sfxG, musG, verb, mode = 1, timer = null, nextT = 0, step = 0, pad = null;
-  try { const v = localStorage.getItem("snd-mode"); if (v !== null) mode = +v; } catch (e) {}
+  let ctx = null, master, sfxG, musG, vMus, vSfx, noiseB = null, mode = 2, timer = null, nextT = 0, bar = 0, pad = null, cur = null;
+  const kb = {};
+  try { const v = localStorage.getItem("snd-mode2"); if (v !== null) mode = +v; } catch (e) {}
   // modes : 0 muet · 1 effets · 2 effets + musique
-  const HIRA = [0, 2, 3, 7, 8]; // gamme hirajoshi
-  const ROOT = 62; // ré
+  const HIRA = [0, 2, 3, 7, 8], ROOT = 62; // gamme hirajoshi en ré
   const mf = n => 440 * Math.pow(2, (n - 69) / 12);
-  const note = (i) => { const o = Math.floor(i / 5), d = ((i % 5) + 5) % 5; return ROOT + 12 * o + HIRA[d]; };
+  const nt = i => ROOT + 12 * Math.floor(i / 5) + HIRA[((i % 5) + 5) % 5];
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+
   function init() {
     if (ctx) { if (ctx.state === "suspended") ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ctx = new AC();
-    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 6; comp.connect(ctx.destination);
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 5; comp.connect(ctx.destination);
     master = ctx.createGain(); master.gain.value = 1.0; master.connect(comp);
     sfxG = ctx.createGain(); sfxG.gain.value = 1.3; sfxG.connect(master);
+    musG = ctx.createGain(); musG.gain.value = 0; musG.connect(master);
     try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
-    try { // iOS : un élément <audio> actif fait passer le son en catégorie « média » (ignore le commutateur silencieux)
-      const wav = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
-      const a = document.createElement("audio"); a.src = wav; a.loop = true; a.setAttribute("playsinline", ""); a.volume = 0.01; a.play().catch(function () {}); window.__sndKeep = a;
+    try { // iOS : un <audio> actif fait passer le son en catégorie « média » (ignore le commutateur silencieux)
+      const a = document.createElement("audio"); a.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+      a.loop = true; a.setAttribute("playsinline", ""); a.volume = 0.01; a.play().catch(function () {}); window.__sndKeep = a;
     } catch (e) {}
-    musG = ctx.createGain(); musG.gain.value = 0.0; musG.connect(master);
-    // réverbération synthétique
-    const len = ctx.sampleRate * 2.4, buf = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
-    verb = ctx.createConvolver(); verb.buffer = buf;
-    const vg = ctx.createGain(); vg.gain.value = 0.55; verb.connect(vg); vg.connect(musG);
+    // réverbération (deux copies : musique et effets)
+    const len = Math.floor(ctx.sampleRate * 3.2), buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); let lp = 0; for (let i = 0; i < len; i++) { lp += ((Math.random() * 2 - 1) - lp) * 0.55; d[i] = lp * Math.pow(1 - i / len, 2.8); } }
+    vMus = ctx.createConvolver(); vMus.buffer = buf; const g1 = ctx.createGain(); g1.gain.value = 0.7; vMus.connect(g1); g1.connect(musG);
+    vSfx = ctx.createConvolver(); vSfx.buffer = buf; const g2 = ctx.createGain(); g2.gain.value = 0.5; vSfx.connect(g2); g2.connect(sfxG);
+    // bruit blanc partagé
+    noiseB = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const nd = noiseB.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
   }
-  function pluck(t, freq, vel, dest, dur) {
-    const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
-    o.type = "triangle"; o2.type = "sine"; o.frequency.setValueAtTime(freq * 1.012, t); o.frequency.exponentialRampToValueAtTime(freq, t + 0.06);
-    o2.frequency.value = freq * 2;
-    f.type = "lowpass"; f.frequency.setValueAtTime(freq * 7, t); f.frequency.exponentialRampToValueAtTime(freq * 1.5, t + dur);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vel, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(f); o2.connect(f); f.connect(g); g.connect(dest);
-    o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+  const noise = () => { const s = ctx.createBufferSource(); s.buffer = noiseB; s.loop = true; s.loopStart = Math.random(); return s; };
+  // route un nœud vers la sortie (dest) + un envoi de réverb
+  function route(node, dest, send, pan) {
+    let out = node;
+    if (pan) { const p = ctx.createStereoPanner(); p.pan.value = pan; node.connect(p); out = p; }
+    out.connect(dest);
+    if (send > 0) { const s = ctx.createGain(); s.gain.value = send; out.connect(s); s.connect(dest === musG ? vMus : vSfx); }
   }
+  function env(g, t, peak, a, dur, shape) {
+    g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  }
+
+  /* ── instruments ── */
+  function ksBuf(m) { // corde pincée (Karplus-Strong), mise en cache
+    if (kb[m]) return kb[m];
+    const sr = ctx.sampleRate, f = mf(m), N = Math.max(2, Math.round(sr / f)), len = Math.floor(sr * 3.4);
+    const b = ctx.createBuffer(1, len, sr), d = b.getChannelData(0), ring = new Float32Array(N);
+    let lp = 0; for (let i = 0; i < N; i++) { lp += ((Math.random() * 2 - 1) - lp) * 0.5; ring[i] = lp * 1.6; }
+    const damp = 0.9985 - Math.min(0.002, f / 400000); let p = 0;
+    for (let i = 0; i < len; i++) { const a = ring[p], c = ring[(p + 1) % N]; d[i] = a; ring[p] = (a + c) * 0.5 * damp; p = (p + 1) % N; }
+    return (kb[m] = { b: b, base: sr / (N + 0.5) });
+  }
+  function koto(t, m, vel, dest, pan, send) {
+    const k = ksBuf(m), s = ctx.createBufferSource(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+    s.buffer = k.b; s.playbackRate.value = mf(m) / k.base;
+    f.type = "lowpass"; f.frequency.value = Math.min(9000, mf(m) * 9);
+    g.gain.setValueAtTime(vel, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.2);
+    s.connect(f); f.connect(g); route(g, dest, send == null ? 0.3 : send, pan);
+    s.start(t); s.stop(t + 3.3);
+  }
+  function flute(t, m, dur, vel, pan) { // shakuhachi : souffle + vibrato + attaque douce
+    const f = mf(m), o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+    o1.type = "sine"; o2.type = "triangle"; o1.frequency.setValueAtTime(f * 0.965, t); o1.frequency.linearRampToValueAtTime(f, t + 0.15); o2.frequency.setValueAtTime(f * 0.965, t); o2.frequency.linearRampToValueAtTime(f, t + 0.15);
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = rnd(4.6, 5.6); lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.008, t + dur * 0.5); lfo.connect(lg); lg.connect(o1.frequency); lg.connect(o2.frequency);
+    const o2g = ctx.createGain(); o2g.gain.value = 0.22; o1.connect(lp); o2.connect(o2g); o2g.connect(lp);
+    const n = noise(), bp = ctx.createBiquadFilter(), ng = ctx.createGain(); bp.type = "bandpass"; bp.frequency.value = f * 1.5; bp.Q.value = 4; ng.gain.value = 0.9; n.connect(bp); bp.connect(ng); ng.connect(lp);
+    lp.type = "lowpass"; lp.frequency.value = f * 3.2; lp.connect(g);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vel, t + 0.22); g.gain.setValueAtTime(vel, t + dur * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    route(g, musG, 0.75, pan);
+    o1.start(t); o2.start(t); lfo.start(t); n.start(t); const e = t + dur + 0.1; o1.stop(e); o2.stop(e); lfo.stop(e); n.stop(e);
+  }
+  function taiko(t, vel) {
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.3);
+    env(g, t, vel, 0.008, 0.7); o.connect(g); route(g, musG, 0.4); o.start(t); o.stop(t + 0.75);
+    const n = noise(), f = ctx.createBiquadFilter(), ng = ctx.createGain(); f.type = "lowpass"; f.frequency.value = 500; env(ng, t, vel * 0.5, 0.004, 0.12); n.connect(f); f.connect(ng); route(ng, musG, 0.3); n.start(t); n.stop(t + 0.15);
+  }
+  function bell(t, m, vel, dest, dur, send) { // cloche de temple : partiels inharmoniques
+    [[1, 1], [2.0, 0.5], [2.76, 0.4], [5.4, 0.16], [8.93, 0.07]].forEach(function (p, i) {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.value = mf(m) * p[0];
+      env(g, t, vel * p[1], 0.006, dur / Math.sqrt(i + 1)); o.connect(g); route(g, dest, send == null ? 0.5 : send); o.start(t); o.stop(t + dur + 0.1);
+    });
+  }
+  function furin(t, vel, pan) { // carillon à vent
+    const f = rnd(2500, 3700);
+    [1, 2.4, 3.9].forEach(function (r, i) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.value = f * r; env(g, t, vel / (i + 1), 0.002, 1.6 / (i + 1)); o.connect(g); route(g, musG, 0.6, pan); o.start(t); o.stop(t + 1.7); });
+  }
+  function ding(t, f, vel, dur) { // tonalité pure type annonce / bip
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.value = f; env(g, t, vel, 0.004, dur); o.connect(g); route(g, sfxG, 0.25); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function tok(t, f, vel) { // bois / bambou
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.6, t + 0.07);
+    env(g, t, vel, 0.002, 0.11); o.connect(g); route(g, sfxG, 0.3); o.start(t); o.stop(t + 0.15);
+  }
+  function sweep(t, dur, o) { // bruit filtré avec balayage de fréquence
+    const n = noise(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    f.type = o.type || "bandpass"; f.Q.value = o.q || 0.8; f.frequency.setValueAtTime(o.f1, t); f.frequency.exponentialRampToValueAtTime(o.f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(o.peak, t + (o.at || dur * 0.4)); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    n.connect(f); f.connect(g); route(g, o.dest || sfxG, o.send || 0, o.pan); n.start(t); n.stop(t + dur + 0.05);
+  }
+  function click(t, vel, f, pan) { // claquement de rail
+    const n = noise(), b = ctx.createBiquadFilter(), g = ctx.createGain(); b.type = "bandpass"; b.frequency.value = f; b.Q.value = 2.2; env(g, t, vel, 0.002, 0.05);
+    n.connect(b); b.connect(g); route(g, sfxG, 0.08, pan); n.start(t); n.stop(t + 0.06);
+    const o = ctx.createOscillator(), og = ctx.createGain(); o.frequency.value = 80; env(og, t, vel * 0.8, 0.003, 0.07); o.connect(og); route(og, sfxG, 0); o.start(t); o.stop(t + 0.08);
+  }
+
+  /* ── musique ── */
+  const MOT = [[0, 2, 3, 2, 0, -2, 0, null], [4, 3, 2, null, 0, 2, null, null], [0, null, 3, 2, null, 0, -2, -1], [2, 4, 5, 4, 2, null, 0, null], [0, 1, 2, 4, null, 3, 2, 0]];
+  const E = 0.46, BAR = E * 8;
   function startPad() {
     if (pad) return;
-    const g = ctx.createGain(); g.gain.value = 0; g.connect(musG); g.connect(verb);
-    const os = [ROOT - 24, ROOT - 17, ROOT - 12].map((n, i) => { const o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = mf(n); o.detune.value = (i - 1) * 4; o.connect(g); o.start(); return o; });
-    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 0.04; lfo.connect(lg); lg.connect(g.gain); lfo.start();
-    g.gain.linearRampToValueAtTime(0.09, ctx.currentTime + 4);
-    pad = { g, os, lfo };
+    const g = ctx.createGain(); g.gain.value = 0; route(g, musG, 0.5);
+    const os = [ROOT - 24, ROOT - 17, ROOT - 12, ROOT - 5].map(function (n, i) { const o = ctx.createOscillator(); o.type = i === 3 ? "triangle" : "sine"; o.frequency.value = mf(n); o.detune.value = (i - 1.5) * 5; const og = ctx.createGain(); og.gain.value = i === 3 ? 0.35 : 1; o.connect(og); og.connect(g); o.start(); return o; });
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.06; lg.gain.value = 0.03; lfo.connect(lg); lg.connect(g.gain); lfo.start();
+    const w = noise(), wf = ctx.createBiquadFilter(), wg = ctx.createGain(); wf.type = "bandpass"; wf.frequency.value = 700; wf.Q.value = 0.9; wg.gain.value = 0.012;
+    const l2 = ctx.createOscillator(), l2g = ctx.createGain(); l2.frequency.value = 0.09; l2g.gain.value = 300; l2.connect(l2g); l2g.connect(wf.frequency); l2.start();
+    w.connect(wf); wf.connect(wg); route(wg, musG, 0.3); w.start();
+    g.gain.linearRampToValueAtTime(0.085, ctx.currentTime + 4);
+    pad = { g: g, os: os, lfo: lfo, l2: l2, w: w };
   }
-  function stopPad() { if (!pad) return; const p = pad; pad = null; const t = ctx.currentTime; p.g.gain.cancelScheduledValues(t); p.g.gain.setTargetAtTime(0, t, 0.5); setTimeout(() => { try { p.os.forEach(o => o.stop()); p.lfo.stop(); } catch (e) {} }, 2500); }
-  // mélodie : marche aléatoire douce sur la gamme, phrases avec silences
-  let pos = 5;
-  function sched() {
-    if (!ctx || mode < 2 || document.hidden) return;
-    while (nextT < ctx.currentTime + 1.2) {
-      const beat = 0.62 + (step % 8 === 7 ? 0.5 : 0);
-      if (Math.random() < 0.78) {
-        pos += [-2, -1, -1, 0, 1, 1, 2, 3][Math.floor(Math.random() * 8)]; if (pos < 0) pos = 2; if (pos > 12) pos = 8;
-        pluck(nextT, mf(note(pos)), 0.22 + Math.random() * 0.1, verb.numberOfInputs ? verb : musG, 2.2);
-        pluck(nextT, mf(note(pos)), 0.1, musG, 1.2);
-      }
-      if (step % 16 === 0) { pluck(nextT, mf(note(-5)), 0.28, verb, 3.6); }
-      nextT += beat * (Math.random() < 0.25 ? 1.5 : 1); step++;
+  function stopPad() { if (!pad) return; const p = pad; pad = null; const t = ctx.currentTime; p.g.gain.cancelScheduledValues(t); p.g.gain.setTargetAtTime(0, t, 0.5); setTimeout(function () { try { p.os.forEach(function (o) { o.stop(); }); p.lfo.stop(); p.l2.stop(); p.w.stop(); } catch (e) {} }, 2500); }
+  function scheduleBar(t) {
+    const ph = Math.floor(bar / 4) % 4, ib = bar % 4;
+    if (ib === 0) cur = { anchor: pick([3, 4, 5]), motif: pick(MOT) };
+    if (ib === 0 && ph === 0) bell(t, nt(-5), 0.3, musG, 6, 0.8);
+    // koto : motif + basse
+    for (let k = 0; k < 8; k++) {
+      const d = cur.motif[k]; if (d == null || Math.random() > 0.93) continue;
+      koto(t + k * E + (k % 2 ? 0.018 : 0), nt(cur.anchor + d), (k % 4 === 0 ? 0.5 : 0.32) * rnd(0.85, 1.1), musG, (k % 2 ? 0.3 : -0.3));
     }
+    if (ib % 2 === 0) { koto(t, nt(cur.anchor - 5), 0.42, musG, -0.1, 0.4); koto(t + 4 * E, nt(cur.anchor - 3), 0.3, musG, 0.1, 0.4); }
+    // flûte sur les phrases 2 et 4
+    if (ph === 1 || ph === 3) {
+      if (ib % 2 === 0) flute(t + 0.1, nt(pick([4, 5, 6, 7, 8])), BAR * 0.9, 0.2, 0.15);
+      else if (Math.random() < 0.6) flute(t + 4 * E, nt(pick([3, 4, 5, 6])), E * 3.5, 0.16, -0.15);
+    }
+    // taiko sur la phrase 3
+    if (ph === 2 && ib % 2 === 0) { taiko(t, 0.5); taiko(t + 4 * E, 0.3); if (ib === 2 && Math.random() < 0.5) { taiko(t + 6 * E, 0.22); taiko(t + 7 * E, 0.26); } }
+    // carillon à vent
+    if (Math.random() < 0.35) furin(t + rnd(0.2, BAR - 0.5), 0.05, rnd(-0.7, 0.7));
+    bar++;
   }
+  function sched() { if (!ctx || mode < 2 || document.hidden) return; while (nextT < ctx.currentTime + 1.6) { scheduleBar(nextT); nextT += BAR; } }
   function applyMode() {
-    if (!ctx) return;
-    const t = ctx.currentTime;
+    if (!ctx) return; const t = ctx.currentTime;
     sfxG.gain.setTargetAtTime(mode >= 1 ? 1.3 : 0, t, 0.05);
-    if (mode >= 2 && !document.hidden) {
-      musG.gain.setTargetAtTime(0.9, t, 0.8); startPad(); nextT = Math.max(nextT, t + 0.2);
-      if (!timer) timer = setInterval(sched, 350);
-    } else {
-      musG.gain.setTargetAtTime(0, t, 0.4); stopPad(); if (timer) { clearInterval(timer); timer = null; }
-    }
+    if (mode >= 2 && !document.hidden) { musG.gain.setTargetAtTime(0.95, t, 0.8); startPad(); nextT = Math.max(nextT, t + 0.2); if (!timer) timer = setInterval(sched, 350); }
+    else { musG.gain.setTargetAtTime(0, t, 0.4); stopPad(); if (timer) { clearInterval(timer); timer = null; } }
   }
-  document.addEventListener("visibilitychange", () => { if (ctx) { if (document.hidden) { if (timer) { clearInterval(timer); timer = null; } musG.gain.setTargetAtTime(0, ctx.currentTime, 0.2); stopPad(); } else applyMode(); } });
-  // effets
+  document.addEventListener("visibilitychange", function () { if (!ctx) return; if (document.hidden) { if (timer) { clearInterval(timer); timer = null; } musG.gain.setTargetAtTime(0, ctx.currentTime, 0.2); stopPad(); } else applyMode(); });
+
+  /* ── effets ── */
   const FX = {
-    tick(t) { pluck(t, mf(note(7)), 0.16, sfxG, 0.18); },
-    tab(t) { pluck(t, mf(note(5)), 0.2, sfxG, 0.3); pluck(t + 0.06, mf(note(8)), 0.14, sfxG, 0.3); },
-    ok(t) { [note(5), note(8), note(10)].forEach((n, i) => pluck(t + i * 0.08, mf(n), 0.2, sfxG, 0.6)); },
-    chip(t) { pluck(t, mf(note(9)), 0.2, sfxG, 0.35); pluck(t + 0.07, mf(note(11)), 0.15, sfxG, 0.4); },
-    start(t) { // gong + montée
-      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.setValueAtTime(mf(ROOT - 12), t);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.45, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
-      o.connect(g); g.connect(sfxG); g.connect(verb || sfxG); o.start(t); o.stop(t + 2.7);
-      [0, 2, 4, 5, 7].forEach((d, i) => pluck(t + 0.25 + i * 0.11, mf(note(d + 5)), 0.2, sfxG, 0.7));
+    tick(t) { tok(t, 900, 0.22); },
+    zoom(t) { tok(t, 1200, 0.1); },
+    tab(t) { koto(t, nt(pick([5, 6, 7, 8, 10])), 0.5, sfxG, rnd(-0.2, 0.2), 0.25); },
+    chip(t) { ding(t, 1568, 0.3, 0.12); ding(t + 0.13, 1175, 0.3, 0.2); }, // « pi-pon » de portique
+    ok(t) { [5, 7, 8].forEach(function (d, i) { koto(t + i * 0.08, nt(d), 0.45, sfxG, 0, 0.3); }); },
+    start(t) { bell(t, nt(-5), 0.3, sfxG, 3.2, 0.5); [0, 2, 3, 5, 7, 8].forEach(function (d, i) { koto(t + 0.3 + i * 0.075, nt(d + 3), 0.26, sfxG, (i - 2.5) * 0.15, 0.35); }); },
+    stop(t) { koto(t, nt(8), 0.45, sfxG, 0.1, 0.3); koto(t + 0.14, nt(5), 0.45, sfxG, -0.1, 0.3); koto(t + 0.3, nt(3), 0.4, sfxG, 0, 0.4); },
+    arrive(t) { bell(t, nt(-5), 0.28, sfxG, 3.5, 0.6); [3, 5, 7, 8, 10].forEach(function (d, i) { koto(t + 0.25 + i * 0.12, nt(d), 0.26, sfxG, 0, 0.4); }); },
+    plane(t) { // annonce de cabine + poussée des réacteurs + montée en altitude
+      ding(t, 880, 0.3, 0.45); ding(t + 0.3, 1175, 0.3, 0.7);
+      sweep(t + 0.15, 2.2, { type: "lowpass", f1: 140, f2: 480, q: 0.7, peak: 0.55 });
+      sweep(t + 0.3, 2.0, { type: "bandpass", f1: 350, f2: 2000, q: 0.9, peak: 0.45, at: 1.3, send: 0.1 });
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sawtooth"; o.frequency.setValueAtTime(500, t + 0.3); o.frequency.exponentialRampToValueAtTime(1700, t + 2.2);
+      const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 1800; g.gain.setValueAtTime(0.0001, t + 0.3); g.gain.linearRampToValueAtTime(0.035, t + 1.6); g.gain.linearRampToValueAtTime(0.0001, t + 2.3);
+      o.connect(f); f.connect(g); route(g, sfxG, 0.1); o.start(t + 0.3); o.stop(t + 2.4);
     },
-    stop(t) { pluck(t, mf(note(7)), 0.2, sfxG, 0.5); pluck(t + 0.1, mf(note(3)), 0.2, sfxG, 0.8); },
-    step(t) { pluck(t, mf(note(10)), 0.17, sfxG, 0.9); },
-    zoom(t) { pluck(t, mf(note(6)), 0.1, sfxG, 0.14); }
+    train(t) { // jingle de départ + roulement + claquements de rails qui s'accélèrent
+      ding(t, 1319, 0.26, 0.25); ding(t + 0.13, 1568, 0.26, 0.25); ding(t + 0.26, 1976, 0.26, 0.4);
+      sweep(t + 0.3, 1.5, { type: "lowpass", f1: 110, f2: 220, q: 0.6, peak: 0.5 });
+      let x = t + 0.55, gap = 0.27, i = 0;
+      while (x < t + 1.7) { click(x, 0.34, 1050, (i % 2 ? 0.2 : -0.2)); click(x + gap * 0.28, 0.24, 1300, (i % 2 ? 0.2 : -0.2)); x += gap; gap = Math.max(0.15, gap * 0.9); i++; }
+      sweep(t + 1.1, 0.9, { type: "bandpass", f1: 500, f2: 1800, q: 0.7, peak: 0.25, at: 0.4, pan: 0.3 });
+    },
+    day(t) { // pas sur le gravier puis « shishi-odoshi »
+      for (let i = 0; i < 4; i++) sweep(t + 0.05 + i * 0.22, 0.12, { type: "bandpass", f1: 1900, f2: 1100, q: 1.1, peak: 0.28, at: 0.02, pan: (i % 2 ? 0.2 : -0.2) });
+      tok(t + 0.95, 520, 0.4); sweep(t + 0.95, 0.06, { type: "bandpass", f1: 1500, f2: 900, q: 2, peak: 0.2, at: 0.005 });
+    }
   };
+  FX.step = FX.arrive;
   return {
-    mode: () => mode,
-    fx(name) { if (mode < 1) return; init(); if (!ctx || !FX[name]) return; if (ctx.state === "suspended") ctx.resume(); FX[name](ctx.currentTime + 0.01); },
-    cycle() { mode = (mode + 1) % 3; try { localStorage.setItem("snd-mode", mode); } catch (e) {} init(); applyMode(); if (mode >= 1) FX.ok(ctx.currentTime + 0.02); return mode; },
-    wake() { if (mode >= 1) { init(); applyMode(); } },
-    state: () => (ctx ? ctx.state : "none")
+    mode: function () { return mode; },
+    state: function () { return ctx ? ctx.state : "none"; },
+    fx: function (name) { if (mode < 1) return; init(); if (!ctx || !FX[name]) return; if (ctx.state === "suspended") ctx.resume(); try { FX[name](ctx.currentTime + 0.02); } catch (e) { console.log("snd", e); } },
+    leg: function (m) { this.fx(m === "plane" ? "plane" : m === "train" ? "train" : "day"); },
+    cycle: function () { mode = (mode + 1) % 3; try { localStorage.setItem("snd-mode2", mode); } catch (e) {} init(); applyMode(); if (mode >= 1) FX.ok(ctx.currentTime + 0.02); return mode; },
+    wake: function () { if (mode >= 1) { init(); applyMode(); } }
   };
 })();
 // effets déclenchés par délégation (aucun câblage bouton par bouton)
