@@ -538,6 +538,8 @@ html, body, .app-shell { background: var(--paper); }
 .tk-guide summary::-webkit-details-marker { display: none; }
 .tk-guide ol { margin: 8px 0 2px; padding-left: 18px; font-size: 12px; line-height: 1.5; color: var(--ink-soft); }
 .tk-guide li { margin-bottom: 5px; }
+.snd-btn { position: absolute; right: 2px; top: 66px; width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(90,60,30,.15); background: rgba(255,253,248,.85); font-size: 16px; line-height: 1; cursor: pointer; padding: 0; z-index: 3; }
+.snd-btn:active { transform: scale(.92); }
 .tk-viewer { position: fixed; inset: 0; z-index: 200; background: rgba(20,18,14,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; }
 .tk-viewer img { max-width: 100%; max-height: 74vh; border-radius: 12px; background: #fff; }
 .tk-vbar { display: flex; gap: 8px; }
@@ -3984,6 +3986,7 @@ function MapTab(props) {
   });
 
   const current = play && play.i < MAPLEGS.length ? MAPLEGS[play.i] : null;
+  React.useEffect(() => { if (play && play.i > 0) SND.fx("step"); }, [play && play.i]);
   const st = sel === "RON" ? MAPRON : sel ? STAGES.find(s => s.code === sel) : null;
 
   /* véhicule de lecture */
@@ -4121,7 +4124,7 @@ function MapTab(props) {
 
       /* légende + lecture */
       !(st || pinObj) && mh("div", { className: "map-bottom" },
-        mh("button", { className: "map-play", onClick: () => (play ? stopPlay() : startPlay()), disabled: !lens && !play },
+        mh("button", { className: "map-play", onClick: () => { SND.fx(play ? "stop" : "start"); play ? stopPlay() : startPlay(); }, disabled: !lens && !play },
           play ? "■ Arrêter" : "▶ Lancer le voyage"),
         mh("div", { className: "map-legend" },
           mh("span", null, mh("i", { className: "lg lg-plane" }), "vol"),
@@ -4211,6 +4214,7 @@ function TripCompanion() {
           /*#__PURE__*/React.createElement("h1", { className: "hdr-title" }, "SIN → TPE → 日本"),
           /*#__PURE__*/React.createElement("p", { className: "hdr-sub" }, "25 déc 2026 → 18 jan 2027 · 2 voyageurs")
         ),
+        React.createElement(SoundBtn, null),
         isLive
           ? /*#__PURE__*/React.createElement("div", { className: "hdr-badge hdr-badge--live" },
               /*#__PURE__*/React.createElement("div", { className: "hdr-badge-val" }, DAYS[todayIdx2].num),
@@ -4265,6 +4269,118 @@ function TripCompanion() {
     )
   );
 }
+/* ═══ SON : effets + musique générative (WebAudio, aucun fichier) ═══ */
+const SND = (function () {
+  let ctx = null, master, sfxG, musG, verb, mode = 1, timer = null, nextT = 0, step = 0, pad = null;
+  try { const v = localStorage.getItem("snd-mode"); if (v !== null) mode = +v; } catch (e) {}
+  // modes : 0 muet · 1 effets · 2 effets + musique
+  const HIRA = [0, 2, 3, 7, 8]; // gamme hirajoshi
+  const ROOT = 62; // ré
+  const mf = n => 440 * Math.pow(2, (n - 69) / 12);
+  const note = (i) => { const o = Math.floor(i / 5), d = ((i % 5) + 5) % 5; return ROOT + 12 * o + HIRA[d]; };
+  function init() {
+    if (ctx) { if (ctx.state === "suspended") ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
+    sfxG = ctx.createGain(); sfxG.gain.value = 0.5; sfxG.connect(master);
+    musG = ctx.createGain(); musG.gain.value = 0.0; musG.connect(master);
+    // réverbération synthétique
+    const len = ctx.sampleRate * 2.4, buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+    verb = ctx.createConvolver(); verb.buffer = buf;
+    const vg = ctx.createGain(); vg.gain.value = 0.55; verb.connect(vg); vg.connect(musG);
+  }
+  function pluck(t, freq, vel, dest, dur) {
+    const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+    o.type = "triangle"; o2.type = "sine"; o.frequency.setValueAtTime(freq * 1.012, t); o.frequency.exponentialRampToValueAtTime(freq, t + 0.06);
+    o2.frequency.value = freq * 2;
+    f.type = "lowpass"; f.frequency.setValueAtTime(freq * 7, t); f.frequency.exponentialRampToValueAtTime(freq * 1.5, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vel, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(f); o2.connect(f); f.connect(g); g.connect(dest);
+    o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+  }
+  function startPad() {
+    if (pad) return;
+    const g = ctx.createGain(); g.gain.value = 0; g.connect(musG); g.connect(verb);
+    const os = [ROOT - 24, ROOT - 17, ROOT - 12].map((n, i) => { const o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = mf(n); o.detune.value = (i - 1) * 4; o.connect(g); o.start(); return o; });
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 0.04; lfo.connect(lg); lg.connect(g.gain); lfo.start();
+    g.gain.linearRampToValueAtTime(0.09, ctx.currentTime + 4);
+    pad = { g, os, lfo };
+  }
+  function stopPad() { if (!pad) return; const p = pad; pad = null; const t = ctx.currentTime; p.g.gain.cancelScheduledValues(t); p.g.gain.setTargetAtTime(0, t, 0.5); setTimeout(() => { try { p.os.forEach(o => o.stop()); p.lfo.stop(); } catch (e) {} }, 2500); }
+  // mélodie : marche aléatoire douce sur la gamme, phrases avec silences
+  let pos = 5;
+  function sched() {
+    if (!ctx || mode < 2 || document.hidden) return;
+    while (nextT < ctx.currentTime + 1.2) {
+      const beat = 0.62 + (step % 8 === 7 ? 0.5 : 0);
+      if (Math.random() < 0.78) {
+        pos += [-2, -1, -1, 0, 1, 1, 2, 3][Math.floor(Math.random() * 8)]; if (pos < 0) pos = 2; if (pos > 12) pos = 8;
+        pluck(nextT, mf(note(pos)), 0.22 + Math.random() * 0.1, verb.numberOfInputs ? verb : musG, 2.2);
+        pluck(nextT, mf(note(pos)), 0.1, musG, 1.2);
+      }
+      if (step % 16 === 0) { pluck(nextT, mf(note(-5)), 0.28, verb, 3.6); }
+      nextT += beat * (Math.random() < 0.25 ? 1.5 : 1); step++;
+    }
+  }
+  function applyMode() {
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    sfxG.gain.setTargetAtTime(mode >= 1 ? 0.5 : 0, t, 0.05);
+    if (mode >= 2 && !document.hidden) {
+      musG.gain.setTargetAtTime(0.5, t, 0.8); startPad(); nextT = Math.max(nextT, t + 0.2);
+      if (!timer) timer = setInterval(sched, 350);
+    } else {
+      musG.gain.setTargetAtTime(0, t, 0.4); stopPad(); if (timer) { clearInterval(timer); timer = null; }
+    }
+  }
+  document.addEventListener("visibilitychange", () => { if (ctx) { if (document.hidden) { if (timer) { clearInterval(timer); timer = null; } musG.gain.setTargetAtTime(0, ctx.currentTime, 0.2); stopPad(); } else applyMode(); } });
+  // effets
+  const FX = {
+    tick(t) { pluck(t, mf(note(7)), 0.16, sfxG, 0.18); },
+    tab(t) { pluck(t, mf(note(5)), 0.2, sfxG, 0.3); pluck(t + 0.06, mf(note(8)), 0.14, sfxG, 0.3); },
+    ok(t) { [note(5), note(8), note(10)].forEach((n, i) => pluck(t + i * 0.08, mf(n), 0.2, sfxG, 0.6)); },
+    chip(t) { pluck(t, mf(note(9)), 0.2, sfxG, 0.35); pluck(t + 0.07, mf(note(11)), 0.15, sfxG, 0.4); },
+    start(t) { // gong + montée
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.setValueAtTime(mf(ROOT - 12), t);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.45, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
+      o.connect(g); g.connect(sfxG); g.connect(verb || sfxG); o.start(t); o.stop(t + 2.7);
+      [0, 2, 4, 5, 7].forEach((d, i) => pluck(t + 0.25 + i * 0.11, mf(note(d + 5)), 0.2, sfxG, 0.7));
+    },
+    stop(t) { pluck(t, mf(note(7)), 0.2, sfxG, 0.5); pluck(t + 0.1, mf(note(3)), 0.2, sfxG, 0.8); },
+    step(t) { pluck(t, mf(note(10)), 0.17, sfxG, 0.9); },
+    zoom(t) { pluck(t, mf(note(6)), 0.1, sfxG, 0.14); }
+  };
+  return {
+    mode: () => mode,
+    fx(name) { if (mode < 1) return; init(); if (!ctx || !FX[name]) return; if (ctx.state === "suspended") ctx.resume(); FX[name](ctx.currentTime + 0.01); },
+    cycle() { mode = (mode + 1) % 3; try { localStorage.setItem("snd-mode", mode); } catch (e) {} init(); applyMode(); if (mode >= 1) FX.ok(ctx.currentTime + 0.02); return mode; },
+    wake() { if (mode >= 1) { init(); applyMode(); } }
+  };
+})();
+// effets déclenchés par délégation (aucun câblage bouton par bouton)
+document.addEventListener("click", function (e) {
+  const b = e.target.closest && e.target.closest("button");
+  if (!b) return;
+  const c = b.className || "";
+  if (b.dataset.snd) return;
+  if (/map-play/.test(c)) return; // géré par le composant
+  if (/\btab\b/.test(c)) SND.fx("tab");
+  else if (/tk-chip/.test(c)) SND.fx("chip");
+  else if (/map-btn/.test(c)) SND.fx("zoom");
+  else if (/btn|chip|seg|pill/.test(c)) SND.fx("tick");
+}, true);
+document.addEventListener("pointerdown", function () { SND.wake(); }, { once: true, capture: true });
+function SoundBtn() {
+  const [m, setM] = React.useState(SND.mode());
+  const L = ["🔇", "🔔", "🎵"], T = ["Son coupé", "Effets sonores", "Effets + musique"];
+  return React.createElement("button", {
+    className: "snd-btn", "data-snd": "1", "aria-label": T[m], title: T[m],
+    onClick: () => setM(SND.cycle())
+  }, L[m]);
+}
+
 const TAB_PATHS = {
   map: ["M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 7 9 4z", "M9 4v13", "M15 7v12.5"],
   program: ["M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z", "M4 10h16", "M8.5 2.8v3", "M15.5 2.8v3"],
