@@ -917,7 +917,7 @@ const STAGES = [{
   address: "2-17-54 Akasaka, Minato-ku, Tokyo 107-0052",
   mapQuery: "Hotel Mystays Premier Akasaka Tokyo",
   booking: "Superior Twin · check-in 15h",
-  notes: ["Arrivée 00h50 le 4 jan → Uber depuis Haneda T3 (~¥9 000 / 2) · coucher vers 3h, le 4 démarre à 11h", "teamLab Planets (Toyosu) à réserver sur teamlab.art — créneau 4 jan 15h", "4 jan soir — Mori Art Museum + Tokyo City View : créneau à réserver (obligatoire pour la vue), combiné ¥4 500 en ligne", "5 jan — Tsukiji le matin (fermé jusqu'au 4 pour le Nouvel An), New York Bar et Golden Gai le soir", "Check-out le 6 au matin — départ 7h30 pour Hakone"]
+  notes: ["Arrivée 00h50 le 4 jan → Uber depuis Haneda T3 (~¥9 000 / 2) · coucher vers 3h, le 4 démarre à 11h", "teamLab Planets (Toyosu) à réserver sur teamlab.art — créneau 4 jan 15h", "4 jan 19h — Tokyo City View (créneau 19h obligatoire) puis Mori Art Museum, combiné ¥4 500 en ligne", "5 jan — Tsukiji le matin (fermé jusqu'au 4 pour le Nouvel An), New York Bar et Golden Gai le soir", "Check-out le 6 au matin — départ 7h30 pour Hakone"]
 }, {
   code: "HKN",
   city: "Hakone",
@@ -947,7 +947,7 @@ const STAGES = [{
   address: "Atsubetsu-ku, Sapporo (à côté de Shin-Sapporo Station)",
   mapQuery: "Hotel Emisia Sapporo",
   booking: "5★ · 469 SGD · annulable avant 2 jan",
-  notes: ["💡 JR Rapid Airport s'arrête à Shin-Sapporo — pas besoin de repasser par Sapporo Station depuis CTS", "Otaru + Noboribetsu : billets JR Hokkaido sur place", "Hoheikyo Onsen — tattoo OK partout · ouvre à 10h · Kappa Liner 70 min, à réserver avant 17h la veille", "ℹ️ Snow Festival (4-11 fév) et lanternes d'Otaru (février) hors saison · White Illumination : parc Odori fermé dès le 26 déc, mais Ekimae-dori (→11 fév) et Minami 1-jo (→14 mars) sont allumés", "Brasserie Sapporo + jingisukan au Beer Garden : le 10 à 11h (le musée n'ouvre pas avant)"]
+  notes: ["💡 JR Rapid Airport s'arrête à Shin-Sapporo — pas besoin de repasser par Sapporo Station depuis CTS", "Otaru : billets JR sur place · Noboribetsu : places réservées obligatoires (Hokuto / Suzuran)", "13 jan : matinée à Sapporo (Akarenga, campus Hokudai, soupe curry) · Hoheikyo abandonné", "ℹ️ Snow Festival (4-11 fév) et lanternes d'Otaru (février) hors saison · White Illumination : parc Odori fermé dès le 26 déc, mais Ekimae-dori (→11 fév) et Minami 1-jo (→14 mars) sont allumés", "Brasserie Sapporo + jingisukan au Beer Garden : le 10 à 11h (le musée n'ouvre pas avant)"]
 }, {
   code: "KYO",
   city: "Kyoto",
@@ -1083,7 +1083,7 @@ const PACKING_NATHAN = [{
   ]
 }, {
   cat: "♨️ Onsen & tatouages",
-  note: "5 onsen tattoo-friendly confirmés : Tenzan Hakone, Hotel Omodaka (rotenburo vue montagne), Dai-ichi Takimotokan Noboribetsu, Hoheikyo Sapporo, Funaoka Onsen Kyoto. Les bains privatifs du Hakone Yutowa règlent la nuit du 6.",
+  note: "4 onsen tattoo-friendly confirmés : Tenzan Hakone, Hotel Omodaka (rotenburo vue montagne), Dai-ichi Takimotokan Noboribetsu, Funaoka Onsen Kyoto. Les bains privatifs du Hakone Yutowa règlent la nuit du 6.",
   items: [
     { name: "Serviette microfibre compacte", detail: "Les ryokans en fournissent · utile pour les sentos externes", key: true },
     { name: "Savon / shampoing solide", detail: "Plus pratique en valise · onsen fournissent souvent" },
@@ -1274,14 +1274,13 @@ const RESA = [{
   label: "Journée Noboribetsu",
   note: "Le 12 janvier tombe le lendemain du week-end de trois jours : journée calme, aucune tension sur les places.",
   items: [
-    { name: "Limited Express Hokuto ou Suzuran Sapporo → Noboribetsu — 12 jan", detail: "Puis bus Donan 15 min jusqu'au terminal de Noboribetsu Onsen · sièges réservés sur le site JR Hokkaido ou au guichet" }
+    { name: "Limited Express Hokuto ou Suzuran Sapporo → Noboribetsu — 12 jan", detail: "Puis bus Donan 15 min jusqu'au terminal de Noboribetsu Onsen · places réservées obligatoires : site JR-EAST Train Reservation ou guichet JR" }
   ]
 }, {
   when: "La veille, ou sur place",
   label: "Rien à faire avant le départ",
   note: "À ne pas prendre trop tôt : soit ça ne se réserve pas, soit la réservation ouvre la veille.",
   items: [
-    { name: "Kappa Liner → Hoheikyo Onsen", detail: "⚠️ Réservation OBLIGATOIRE le 12 jan avant 17h pour le bus du 13 · ¥1 460 en ligne contre ¥1 700 sur place · quai 27 de Sapporo Station", key: true },
     { name: "JR Sapporo → Otaru — 11 jan", detail: "~¥750 · billet au guichet le matin, pas de réservation" },
     { name: "Atelier soufflage de verre à Otaru — 11 jan", detail: "~45 min · à réserver sur place le matin, en arrivant" },
     { name: "Kintetsu Kyoto → Nara → Osaka — 16 jan", detail: "Billet sur place · casiers grande taille à Kintetsu-Nara pour les bagages" },
@@ -1772,17 +1771,29 @@ const DAYS = [{
     desc: "Musée immersif pieds nus : certaines salles sont inondées (eau jusqu'aux genoux), jardins de fleurs projetées, salles de miroirs infinis · compter ~2h · ouvert 9h-22h · Asakusa → Shin-Toyosu ~35 min (Ginza jusqu'à Ginza, Yurakucho jusqu'à Toyosu, Yurikamome 1 arrêt) · sortie 1A de Shin-Toyosu, 1 min à pied",
     tip: "→ ¥3 600-4 200 / pers (tarif dynamique, + cher le week-end) · créneaux horodatés toutes les 30 min, entrée dans les 30 min suivant l'heure du billet, pas de remboursement si en retard · DMM ouvre les nouvelles dates le 1er du mois, ~2 mois à l'avance → viser le 1er déc pour le 4 jan · mettre un short ou un pantalon retroussable, shorts prêtés gratuitement sur place · casiers à l'entrée"
   }, {
-    time: "18:00",
-    title: "Mori Art Museum + Tokyo City View — Roppongi Hills 🌃",
+    time: "17:45",
+    title: "Petit goûter · sucrerie à Roppongi",
+    map: "Toraya Karyo Tokyo Midtown",
+    desc: "Pause sucrée avant la vue : Toraya Karyo à Tokyo Midtown (wagashi, anmitsu, kuzukiri · salon de thé 11h-21h, dernière commande 20h30, relié à la sortie 8 du métro Roppongi) · ou une viennoiserie chez Bricolage bread & co. (Roppongi Hills Keyakizaka Terrace, rez-de-chaussée), à côté de la Mori Tower",
+    tip: "→ Teamlab fini vers 17h + ~25 min de métro : une pause légère, puis la vue à 19h · gardez de la place pour le dîner tardif"
+  }, {
+    time: "19:00",
+    title: "Tokyo City View (créneau 19h) + Mori Art Museum 🌃",
     map: "Mori Art Museum Roppongi Hills Tokyo",
     desc: "53e étage de Roppongi Hills · expo « Mariko Mori : All That Shines » (31 oct → 28 mars) · au 52e, Tokyo City View = vue panoramique 360° sur Tokyo de nuit, qui accueille l'expo « Le Petit Prince » 80 ans (13 nov → 14 fév) · ouvert 10h-22h, dernière entrée 21h30 · Museum Café \"The Sun & The Moon\" avec vue si vous avez faim",
-    tip: "⚠️ Tokyo City View : réservation date + créneau OBLIGATOIRE à cause du Petit Prince · billet combiné musée + vue ¥4 500 en ligne (¥4 900 sur place), valable le 4 jan — PAS du 18 déc au 3 jan · séparément : musée ¥2 600 en ligne, vue ¥2 200 · Toyosu → Roppongi ~25 min : Yurakucho 1 arrêt jusqu'à Tsukishima puis Oedo directe"
+    tip: "→ Créneau choisi : 19h pour la vue, puis le musée (entrée sans horaire, ouvert jusqu'à 22h, dernière entrée 21h30) · ⚠️ Tokyo City View : réservation date + créneau OBLIGATOIRE à cause du Petit Prince · billet combiné musée + vue ¥4 500 en ligne (¥4 900 sur place), valable le 4 jan — PAS du 18 déc au 3 jan · séparément : musée ¥2 600 en ligne, vue ¥2 200 · Toyosu → Roppongi ~25 min : Yurakucho 1 arrêt jusqu'à Tsukishima puis Oedo directe"
   }, {
-    time: "21:00",
-    title: "Dîner Roppongi · rentrer tôt",
+    time: "21:30",
+    title: "Dîner tard à Roppongi",
     map: "Roppongi Tokyo",
-    desc: "Izakaya ou ramen autour de Roppongi Hills · retour Akasaka ~10 min métro. New York Bar et Golden Gai sont reportés au 5 au soir — avec une nuit blanche derrière vous, mieux vaut récupérer",
-    tip: "→ Akasaka est à 2 stations de Roppongi, dîner tranquille et au lit"
+    desc: "Ramen, udon ou izakaya : Roppongi a beaucoup d'adresses ouvertes tard (Ippudo, Ichiran, Taketora, Tsurutontan) · New York Bar et Golden Gai sont reportés au 5 au soir — avec une nuit blanche derrière vous, mieux vaut récupérer",
+    tip: "⚠️ Début janvier, certaines adresses ferment plus tôt ou restent fermées : vérifier l'horaire et la dernière commande sur Google Maps le jour même"
+  }, {
+    time: "22:45",
+    title: "Retour à Akasaka",
+    map: "Mystays Akasaka Tokyo",
+    desc: "Akasaka est à 2 stations de Roppongi, ~10 min en métro · récupérer, une nuit blanche derrière vous",
+    tip: null
   }]
 }, {
   num: "J12",
@@ -2162,15 +2173,15 @@ const DAYS = [{
   city: "SPK",
   title: "Noboribetsu — Jigokudani, Oyunuma & bain de pieds",
   dateLabel: "12 jan",
-  transports: ["🚃 Sapporo → Noboribetsu · Limited Express Hokuto ou Suzuran · ~1h15 · ~¥4 800 A/R · puis 🚌 Donan Bus gare → Noboribetsu Onsen · 15 min · ~¥350 (non couvert par les pass JR)"],
+  transports: ["🚃 Sapporo → Noboribetsu · Limited Express Suzuran 2 · 07:30 → 08:44 (quai 6) · ¥4 890 l'aller, places réservées incluses (≈ ¥9 780 A/R) · puis 🚌 Donan Bus gare → Noboribetsu Onsen · 15-25 min · ~¥450 (non couvert par les pass JR)"],
   slots: [{
-    time: "08:00",
-    title: "🚃 Sapporo → Noboribetsu · ~1h15",
+    time: "07:30",
+    title: "🚃 Suzuran 2 · Sapporo → Noboribetsu · 07:30 → 08:44",
     map: "Noboribetsu Station",
-    desc: "Limited Express Hokuto ou Suzuran depuis Sapporo Station · réserver les sièges la veille au guichet JR · puis bus Donan 15 min jusqu'au terminal de Noboribetsu Onsen",
-    tip: "→ Vérifier l'horaire du bus à l'arrivée : il est calé sur les trains mais pas toutes les 10 min"
+    desc: "Départ quai 6 de Sapporo Station, arrivée 08:44 · toutes les places sont réservées : à prendre en ligne (JR-EAST Train Reservation) ou au guichet JR · puis bus Donan 15-25 min jusqu'au terminal de Noboribetsu Onsen",
+    tip: "→ Arrivée 08:44 : repérer le prochain bus Donan à la sortie de la gare (15-25 min jusqu'au terminal), puis 5-15 min à pied jusqu'à Jigokudani · réserver aussi le train du retour"
   }, {
-    time: "09:45",
+    time: "09:30",
     title: "Jigokudani — la vallée de l'enfer",
     map: "Noboribetsu Jigokudani Hell Valley",
     desc: "5 à 15 min à pied du terminal · cratère d'explosion de 450 m de diamètre, fumerolles, mares bouillonnantes, dépôts de soufre jaune et rouge · réseau de passerelles jusqu'à l'étang Tessen",
@@ -2206,42 +2217,48 @@ const DAYS = [{
     desc: "Le plus grand complexe thermal de Noboribetsu, 1 500 m² · sept sources différentes (soufre, sel, fer, alun), 30+ bassins intérieurs et rotenburo · tatouages acceptés dans tous les espaces",
     tip: "✓ Passage à la journée possible sans y dormir · compter ¥2 500 environ"
   }, {
-    time: "17:30",
-    title: "🚃 Retour Sapporo · ~1h30",
+    time: "17:55",
+    title: "🚃 Retour · Suzuran 11 · 18:40 → 19:58",
     map: "Noboribetsu Station",
-    desc: "Bus jusqu'à la gare puis Limited Express · arrivée Sapporo vers 19h · dîner à Susukino",
-    tip: "→ Vérifier l'heure du dernier bus pour la gare au terminal en arrivant le matin"
+    desc: "Bus du village vers 17h55 (~20 min), train Suzuran 11 à 18:40, arrivée Sapporo 19:58 (quai 5) · dîner à Susukino vers 20h15",
+    tip: "→ Plan B : dernier train Hokuto 21 à 21:21 → Sapporo 22:41 (quai 3). Seulement si vous ratez le précédent, et vérifier le dernier bus pour la gare au terminal en arrivant le matin"
   }]
 }, {
   num: "J20",
   iso: "2027-01-13",
   city: "SPK",
-  title: "Hoheikyo Onsen · Vol vers Kyoto",
+  title: "Sapporo · Akarenga · Campus · Vol vers Kyoto",
   dateLabel: "13 jan",
-  transports: ["🚌 Bus Sapporo → Hoheikyo Onsen · ~40 min"],
+  transports: ["🚆 JR Shin-Sapporo ⇄ Sapporo Station · ~12 min", "🚆 JR Rapid Airport · Shin-Sapporo → CTS · ~28 min"],
   slots: [{
-    time: "08:30",
+    time: "09:00",
     title: "Check-out Emisia · bagages en consigne",
-    desc: "Laisser les valises à l'hôtel — on repasse pas, mais Shin-Sapporo est sur le trajet vers CTS · ou consigne à Sapporo Station",
-    tip: "→ Vérifier que l'hôtel garde les bagages après check-out (généralement oui)"
+    desc: "Laisser les valises à l'hôtel — Shin-Sapporo est sur le trajet vers CTS, on les reprend en repassant · puis JR vers Sapporo Station (~12 min)",
+    tip: "→ Vérifier que l'hôtel garde les bagages après check-out (généralement oui) · sinon consigne à Sapporo Station"
   }, {
-    time: "09:10",
-    title: "🚌 Kappa Liner — Sapporo Station → Hoheikyo",
-    map: "Sapporo Station Bus Terminal",
-    desc: "Quai 27 de JR Sapporo Station, arrêts aussi à Odori et Susukino · ~70 min sans correspondance · ¥1 700 (¥1 460 en réservant en ligne) · arrivée ~10h30",
-    tip: "⚠️ Réservation obligatoire avant 17h la veille · sans réservation, embarquement seulement s'il reste des places"
+    time: "09:45",
+    title: "Akarenga — l'ancien siège du gouvernement",
+    map: "Former Hokkaido Government Office Sapporo",
+    desc: "Bâtiment en briques rouges de 1888, à 5 min à pied de la gare · ouvert de 8h45 à 18h · entrée libre · cour enneigée et salles d'histoire de Hokkaido",
+    tip: "→ Sur le chemin du campus, et bien plus calme que le parc Odori du 10 jan"
   }, {
     time: "10:30",
-    title: "♨️ Hoheikyo Onsen",
-    map: "Hoheikyo Onsen Sapporo",
-    desc: "Ouvre à 10h · rotenburo dans les gorges enneigées, bain à -10°C dehors, vapeur et neige · tatouages acceptés partout · ¥1 300 l'entrée · ~1h30 sur place",
-    tip: "→ Restaurant curry indien sur place, étonnamment excellent — déjeuner réglé avant le bus retour"
+    title: "Campus de l'université de Hokkaido sous la neige",
+    map: "Hokkaido University Sapporo Campus",
+    desc: "À 7 min à pied de la gare · entrée libre · pelouse centrale, statue du Dr Clark, forêt d'ormes · le musée de l'université (gratuit, 10h–17h, fermé le lundi) pour se mettre au chaud",
+    tip: "→ Compter 1h30 · variante : le sanctuaire de Hokkaido, à 15 min à pied de la station Maruyama-koen (entrée libre)"
   }, {
-    time: "12:15",
-    title: "🚌 Bus retour · arrivée Sapporo ~13h35",
+    time: "12:00",
+    title: "Déjeuner — soupe curry",
     map: "Sapporo Station",
-    desc: "Fixer ce retour à l'avance, c'est le créneau qui conditionne tout le reste de la journée",
-    tip: "ℹ️ Journée volontairement limitée à Hoheikyo : avec 70 min de bus dans chaque sens et un vol à 17h50, rien d'autre ne tient"
+    desc: "La spécialité de Sapporo : bouillon épicé, poulet ou légumes, riz à part · plusieurs restos autour de la gare, à choisir sur Google Maps (horaires à vérifier)",
+    tip: "ℹ️ La cantine de l'université n'accepte pas les visiteurs en semaine de 11h30 à 13h00"
+  }, {
+    time: "13:15",
+    title: "Café · dernières courses à la gare",
+    map: "Sapporo Station",
+    desc: "Chocolats et souvenirs (Royce, Shiroi Koibito) · les mêmes boutiques existent à l'aéroport, donc rien d'obligatoire",
+    tip: null
   }, {
     time: "14:15",
     title: "⏱️ Récupérer bagages · Shin-Sapporo → CTS · ~28 min",
@@ -3136,17 +3153,18 @@ const TKROUTE = [
   { id: "f1", d: "1 jan", r: "Singapour T1 → Taipei T1", t: "Vol Scoot · 12h30 → 17h05", s: "vol", n: "Passeport + carte d'embarquement · EasyCard à l'arrivée" },
   { id: "f2", d: "3 jan", r: "Taipei → Tokyo Haneda", t: "Vol Peach · 20h55 → 00h50", s: "vol", n: "Arrivée après minuit, donc le 4 jan" },
   { id: "tl", d: "4 jan", r: "teamLab Planets · 15h", t: "Entrée datée", s: "ok", n: "QR de l'e-mail de confirmation, à montrer à l'entrée" },
-  { id: "mo", d: "4 jan", r: "Mori Art Museum + Tokyo City View", t: "Billet combiné ¥4 500", s: "todo", n: "Date + créneau obligatoires" },
+  { id: "mo", d: "4 jan", r: "Mori Art Museum + Tokyo City View", t: "Combiné ¥4 500 · vue à 19h", s: "ok", n: "Réservé · créneau Tokyo City View 19h · musée sans horaire (dernière entrée 21h30)" },
   { id: "rc", d: "6 jan", r: "Shinjuku → Hakone-Yumoto", t: "Romancecar 08:31 · voiture 4, sièges 2A-2B", s: "ok", n: "Voucher Klook à montrer au contrôleur (gardé hors ligne)" },
-  { id: "hf", d: "6-7 jan", r: "Hakone Free Pass 2 jours", t: "Odakyu A/R + bus/téléphérique de la zone", s: "todo", n: "À échanger ensuite à Shinjuku avec le QR Klook" },
+  { id: "hf", d: "6-7 jan", r: "Hakone Free Pass 2 jours", t: "Odakyu A/R + bus/téléphérique de la zone", s: "ex", n: "Acheté · à échanger à Shinjuku avec le QR Klook" },
   { id: "kt", d: "7 jan", r: "Odawara → Tokyo → Nagano", t: "Kodama 808 11:14 puis Hokuriku 12:24 · ¥8 250 / pers", s: "ex", n: "Retirer les billets papier au distributeur JR avec le QR code" },
   { id: "ng", d: "7 jan", r: "Nagano → Yudanaka", t: "Nagaden 14:27 → 15:12", s: "site", n: "Billet à la gare (pas de Suica) · siège réservé en option ¥300" },
-  { id: "nu", d: "9 jan", r: "Nagano → Ueno", t: "Shinkansen départ 11:20-11:50", s: "todo", n: "Week-end de 3 jours : à réserver dès que possible" },
+  { id: "nu", d: "9 jan", r: "Nagano → Ueno", t: "Shinkansen départ 11:20-11:50", s: "ok", n: "Réservé" },
   { id: "sk", d: "9 jan", r: "Ueno → Narita T1", t: "Skyliner · 2 adultes · ¥4 620 payé", s: "ex", n: "QR à échanger contre les billets à Keisei Ueno (guichet ou distributeur) avant d'embarquer" },
   { id: "f3", d: "9 jan", r: "Narita T1 → Sapporo CTS", t: "Vol Peach · 16h50 → 18h40", s: "vol", n: "Viser l'arrivée à Narita vers 14h35 au plus tard" },
   { id: "ot", d: "11 jan", r: "Sapporo → Otaru", t: "JR · ~¥750", s: "site", n: "Guichet ou distributeur le matin" },
-  { id: "nb", d: "12 jan", r: "Sapporo → Noboribetsu", t: "Hokuto ou Suzuran · ~¥4 800 A/R", s: "todo", n: "Ouvre le 12 déc à 10h JST" },
-  { id: "kp", d: "12 jan", r: "Kappa Liner → Hoheikyo", t: "Bus du 13 jan · ¥1 460 en ligne", s: "todo", n: "À réserver avant 17h le 12 jan" },
+  { id: "nb", d: "12 jan", r: "Sapporo ⇄ Noboribetsu", t: "Aller Suzuran 2 07:30 → 08:44 (quai 6) · retour Suzuran 11 18:40 → 19:58 (quai 5)", s: "ex", n: "Réservé en ligne · retirer les billets papier à une borne de places réservées de la gare de Sapporo, de préférence le 11 jan (plan B retour : Hokuto 21 à 21:21)" },
+    { id: "f5", d: "13 jan", r: "Sapporo CTS → Osaka KIX T1", t: "Vol Jetstar GK156 · 17h50 → 20h20", s: "vol", n: "Enregistrement fermé 45-50 min avant le départ · viser CTS vers 16h15" },
+  { id: "hk", d: "13 jan", r: "Kansai Airport → Kyoto", t: "Haruka Express · ~75 min · ~¥3 600", s: "site", n: "Départs ~21h00 / 21h30, dernier 22h16 · billet au guichet JR de l'aéroport" },
   { id: "kn", d: "16 jan", r: "Kyoto → Nara → Osaka", t: "Kintetsu · ~¥760 + ~¥680", s: "site", n: "Billets aux distributeurs · casiers à Kintetsu-Nara" },
   { id: "nk", d: "17 jan", r: "Namba → Kansai Airport", t: "Nankai · ~¥1 430 (Rapi:t ~¥1 970)", s: "site", n: "Guichet Nankai, pas JR" },
   { id: "f4", d: "17 jan", r: "Kansai → Singapour", t: "Vol Peach · 18h40 → 00h55", s: "vol", n: "Arrivée le 18 jan" }
@@ -3640,7 +3658,8 @@ const MAPPINS_RAW = [
   ["SPK","Marché Nijo","Nijo Market Sapporo",43.058213,141.358959,"food",17,3],
   ["SPK","Beer Museum","Sapporo Beer Museum",43.072206,141.368124,"food",17,2],
   ["SPK","Mont Moiwa","Mount Moiwa Ropeway Sapporo",43.022395,141.322339,"nature",17,2],
-  ["SPK","Hoheikyo Onsen","Hoheikyo Onsen Sapporo",42.9560,141.1800,"onsen",20,1],
+  ["SPK","Akarenga","Former Hokkaido Government Office Sapporo",43.06397,141.34790,"sight",20,2],
+  ["SPK","Campus Hokudai","Hokkaido University Sapporo Campus",43.0770,141.3412,"nature",20,3],
   ["SPK","Canal d'Otaru","Otaru Canal Hokkaido",43.1990,140.9944,"sight",18,1],
   ["SPK","Gare d'Otaru","Otaru Station",43.197389,141.002896,"station",18,2],
   ["SPK","Kitaichi Glass","Kitaichi Glass Sakaimachi Street Otaru",43.1895,140.9945,"shop",18,3],
@@ -4214,7 +4233,7 @@ function TripCompanion() {
       /*#__PURE__*/React.createElement("div", { className: "hdr-row" },
         /*#__PURE__*/React.createElement("div", null,
           /*#__PURE__*/React.createElement("h1", { className: "hdr-title" }, "SIN → TPE → 日本"),
-          /*#__PURE__*/React.createElement("p", { className: "hdr-sub" }, "25 déc 2026 → 18 jan 2027 · 2 voyageurs · v15.12-son2")
+          /*#__PURE__*/React.createElement("p", { className: "hdr-sub" }, "25 déc 2026 → 18 jan 2027 · 2 voyageurs · v19.12j")
         ),
         React.createElement(SoundBtn, null),
         isLive
