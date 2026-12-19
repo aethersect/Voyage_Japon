@@ -957,7 +957,7 @@ const STAGES = [{
   address: "387 Mukadeyacho, Nakagyo-ku, Kyoto 604-8214",
   mapQuery: "Hotel Intergate Kyoto Shijo Shinmachi",
   booking: "Superior Twin · 376 SGD · lounge + grand bain",
-  notes: ["Arrivée ~22h30 le 13 — check-in tardif OK", "14 jan — Kyoto est : Fushimi Inari avant 8h, Kiyomizu-dera, Nishiki, Gion + K36 rooftop", "15 jan — Kyoto ouest : Arashiyama à l'ouverture, Kinkaku-ji, Nijo-jo (dernière entrée 16h)", "Check-out le 16 au matin — Nara puis Osaka", "Funaoka Onsen — sento tattoo-friendly ~¥800"]
+  notes: ["Arrivée ~21h30 le 13 — check-in tardif OK", "14 jan — Kyoto est : Fushimi Inari avant 8h, Kiyomizu-dera, Nishiki, Gion + K36 rooftop", "15 jan — Kyoto ouest : Arashiyama à l'ouverture, Kinkaku-ji, Nijo-jo (dernière entrée 16h)", "Check-out le 16 au matin — Nara puis Osaka", "Funaoka Onsen — sento tattoo-friendly ~¥800"]
 }, {
   code: "OSA",
   city: "Osaka",
@@ -1026,11 +1026,11 @@ const TRANSPORTS = [{
   title: "Sapporo → Kyoto",
   color: CITY_COLORS.KYO,
   carrier: "Jetstar GK156",
-  dep: "17:50",
+  dep: "16:35",
   depPlace: "CTS Sapporo",
-  arr: "20:20",
+  arr: "19:05",
   arrPlace: "KIX Osaka T1",
-  steps: ["Shin-Sapporo → CTS · JR Rapid Airport · ~28 min — viser CTS 16:15", "✈️ Jetstar GK156 17:50 → 20:20 · A320 · 2h30", "KIX → Kyoto · Haruka Express · ~75 min · ~¥3 600 · départs ~21:00 / 21:30 · dernier 22:16 ✅", "Arrivée Kyoto Station ~22:15-22:45 → métro Karasuma 2 arrêts ou taxi vers l'hôtel"]
+  steps: ["Shin-Sapporo → CTS · JR Rapid Airport · ~28 min — viser CTS 15:00", "✈️ Jetstar GK156 16:35 → 19:05 · A320 · ~2h30", "KIX → Kyoto · Haruka Express · ~75 min · ~¥3 600 · départs à vérifier sur place · dernier 22:16 ✅", "Arrivée Kyoto Station ~21:15-21:45 → métro Karasuma 2 arrêts ou taxi vers l'hôtel"]
 }, {
   id: "t4",
   type: "train",
@@ -2248,41 +2248,41 @@ const DAYS = [{
     desc: "À 7 min à pied de la gare · entrée libre · pelouse centrale, statue du Dr Clark, forêt d'ormes · le musée de l'université (gratuit, 10h–17h, fermé le lundi) pour se mettre au chaud",
     tip: "→ Compter 1h30 · variante : le sanctuaire de Hokkaido, à 15 min à pied de la station Maruyama-koen (entrée libre)"
   }, {
-    time: "12:00",
+    time: "11:45",
     title: "Déjeuner — soupe curry",
     map: "Sapporo Station",
     desc: "La spécialité de Sapporo : bouillon épicé, poulet ou légumes, riz à part · plusieurs restos autour de la gare, à choisir sur Google Maps (horaires à vérifier)",
     tip: "ℹ️ La cantine de l'université n'accepte pas les visiteurs en semaine de 11h30 à 13h00"
   }, {
-    time: "13:15",
+    time: "12:45",
     title: "Café · dernières courses à la gare",
     map: "Sapporo Station",
-    desc: "Chocolats et souvenirs (Royce, Shiroi Koibito) · les mêmes boutiques existent à l'aéroport, donc rien d'obligatoire",
+    desc: "Chocolats et souvenirs (Royce, Shiroi Koibito) · 30 min maximum · les mêmes boutiques existent à l'aéroport, donc rien d'obligatoire",
     tip: null
   }, {
-    time: "14:15",
-    title: "⏱️ Récupérer bagages · Shin-Sapporo → CTS · ~28 min",
+    time: "13:00",
+    title: "⏱️ Bagages à Shin-Sapporo · JR Rapid Airport → CTS · ~28 min",
     map: "New Chitose Airport Hokkaido",
-    desc: "Sapporo Station → Shin-Sapporo ~12 min, récupération des valises à l'Emisia, puis JR Rapid Airport · ~¥1 200 · viser l'aéroport pour 16h00",
+    desc: "Sapporo Station → Shin-Sapporo ~12 min, récupération des valises à l'Emisia, puis JR Rapid Airport · ~¥1 200 · viser l'aéroport vers 14h30",
     tip: "→ Trains toutes les 15 min · le Rapid Airport est direct depuis Shin-Sapporo"
   }, {
-    time: "16:15",
+    time: "15:00",
     title: "✈️ Enregistrement CTS · Jetstar GK156",
     map: "New Chitose Airport Hokkaido",
-    desc: "LCC — comptoir bagages ferme tôt · vol 17h50 → 20h20 · A320 · 2h30 de vol",
-    tip: "⚠️ Jetstar = LCC · enregistrement fermé 45-50 min avant le départ"
+    desc: "LCC — comptoir bagages ferme tôt · vol 16h35 → 19h05 · A320 · ~2h30 de vol · une fois les valises déposées, temps libre à l'aéroport (ramen, chocolat Royce)",
+    tip: "⚠️ Jetstar = LCC · enregistrement fermé 45-50 min avant le départ, soit vers 15h45 · se présenter au comptoir vers 15h00"
   }, {
-    time: "20:20",
+    time: "19:05",
     title: "Arrivée KIX T1 · Haruka Express → Kyoto",
     map: "Kansai International Airport Terminal 1",
-    desc: "Récupération bagages ~20h50 · Haruka départs ~21h00 / 21h30 · dernier à 22h16 ✅ · ~75 min · ~¥3 600",
-    tip: "→ Marge confortable même si le vol a 30 min de retard"
+    desc: "Récupération bagages ~19h35 · Haruka à partir de ~20h00, départs à vérifier sur place · dernier à 22h16 ✅ · ~75 min · ~¥3 600",
+    tip: "→ Large marge même si le vol a 1h de retard (dernier Haruka à 22h16)"
   }, {
-    time: "22:15-22:45",
+    time: "21:15-21:45",
     title: "Arrivée Kyoto Station · check-in Intergate",
     map: "Hotel Intergate Kyoto Shijo Shinmachi",
     desc: "Métro Karasuma 2 arrêts ou taxi (~¥1 200) vers l'hôtel Shijo Shinmachi · check-in tardif confirmé",
-    tip: "→ Konbini pour un repas léger si les restos sont fermés"
+    tip: "→ Dîner possible près de la gare avant le check-in, sinon konbini"
   }]
 }, {
   num: "J21",
@@ -3150,8 +3150,8 @@ const TKSTAT = {
 };
 const TKORDER = ["ok", "ex", "site", "todo", "vol"];
 const TKROUTE = [
-  { id: "f1", d: "1 jan", r: "Singapour T1 → Taipei T1", t: "Vol Scoot · 12h30 → 17h05", s: "vol", n: "Passeport + carte d'embarquement · EasyCard à l'arrivée" },
-  { id: "f2", d: "3 jan", r: "Taipei → Tokyo Haneda", t: "Vol Peach · 20h55 → 00h50", s: "vol", n: "Arrivée après minuit, donc le 4 jan" },
+  { id: "f1", d: "1 jan", r: "Singapour T1 → Taipei T1", t: "Vol Scoot · 12h30 → 17h05", s: "vol", n: "Passeport + carte d'embarquement · EasyCard à l'arrivée · bagage en soute pris" },
+  { id: "f2", d: "3 jan", r: "Taipei → Tokyo Haneda", t: "Vol Peach · 20h55 → 00h50", s: "vol", n: "Arrivée après minuit, donc le 4 jan · bagage en soute pris" },
   { id: "tl", d: "4 jan", r: "teamLab Planets · 15h", t: "Entrée datée", s: "ok", n: "QR de l'e-mail de confirmation, à montrer à l'entrée" },
   { id: "mo", d: "4 jan", r: "Mori Art Museum + Tokyo City View", t: "Combiné ¥4 500 · vue à 19h", s: "ok", n: "Réservé · créneau Tokyo City View 19h · musée sans horaire (dernière entrée 21h30)" },
   { id: "rc", d: "6 jan", r: "Shinjuku → Hakone-Yumoto", t: "Romancecar 08:31 · voiture 4, sièges 2A-2B", s: "ok", n: "Voucher Klook à montrer au contrôleur (gardé hors ligne)" },
@@ -3160,14 +3160,14 @@ const TKROUTE = [
   { id: "ng", d: "7 jan", r: "Nagano → Yudanaka", t: "Nagaden 14:27 → 15:12", s: "site", n: "Billet à la gare (pas de Suica) · siège réservé en option ¥300" },
   { id: "nu", d: "9 jan", r: "Nagano → Ueno", t: "Shinkansen départ 11:20-11:50", s: "ok", n: "Réservé" },
   { id: "sk", d: "9 jan", r: "Ueno → Narita T1", t: "Skyliner · 2 adultes · ¥4 620 payé", s: "ex", n: "QR à échanger contre les billets à Keisei Ueno (guichet ou distributeur) avant d'embarquer" },
-  { id: "f3", d: "9 jan", r: "Narita T1 → Sapporo CTS", t: "Vol Peach · 16h50 → 18h40", s: "vol", n: "Viser l'arrivée à Narita vers 14h35 au plus tard" },
+  { id: "f3", d: "9 jan", r: "Narita T1 → Sapporo CTS", t: "Vol Peach · 16h50 → 18h40", s: "vol", n: "Viser l'arrivée à Narita vers 14h35 au plus tard · bagage en soute pris" },
   { id: "ot", d: "11 jan", r: "Sapporo → Otaru", t: "JR · ~¥750", s: "site", n: "Guichet ou distributeur le matin" },
   { id: "nb", d: "12 jan", r: "Sapporo ⇄ Noboribetsu", t: "Aller Suzuran 2 07:30 → 08:44 (quai 6) · retour Suzuran 11 18:40 → 19:58 (quai 5)", s: "ex", n: "Réservé en ligne · retirer les billets papier à une borne de places réservées de la gare de Sapporo, de préférence le 11 jan (plan B retour : Hokuto 21 à 21:21)" },
-    { id: "f5", d: "13 jan", r: "Sapporo CTS → Osaka KIX T1", t: "Vol Jetstar GK156 · 17h50 → 20h20", s: "vol", n: "Enregistrement fermé 45-50 min avant le départ · viser CTS vers 16h15" },
-  { id: "hk", d: "13 jan", r: "Kansai Airport → Kyoto", t: "Haruka Express · ~75 min · ~¥3 600", s: "site", n: "Départs ~21h00 / 21h30, dernier 22h16 · billet au guichet JR de l'aéroport" },
+    { id: "f5", d: "13 jan", r: "Sapporo CTS → Osaka KIX T1", t: "Vol Jetstar GK156 · 16h35 → 19h05", s: "vol", n: "Enregistrement fermé 45-50 min avant le départ (~15h45) · viser CTS vers 15h00 · bagage en soute pris" },
+  { id: "hk", d: "13 jan", r: "Kansai Airport → Kyoto", t: "Haruka Express · ~75 min · ~¥3 600", s: "site", n: "Départs à vérifier à l'arrivée (à partir de ~20h00), dernier 22h16 · billet au guichet JR de l'aéroport" },
   { id: "kn", d: "16 jan", r: "Kyoto → Nara → Osaka", t: "Kintetsu · ~¥760 + ~¥680", s: "site", n: "Billets aux distributeurs · casiers à Kintetsu-Nara" },
   { id: "nk", d: "17 jan", r: "Namba → Kansai Airport", t: "Nankai · ~¥1 430 (Rapi:t ~¥1 970)", s: "site", n: "Guichet Nankai, pas JR" },
-  { id: "f4", d: "17 jan", r: "Kansai → Singapour", t: "Vol Peach · 18h40 → 00h55", s: "vol", n: "Arrivée le 18 jan" }
+  { id: "f4", d: "17 jan", r: "Kansai → Singapour", t: "Vol Peach · 18h40 → 00h55", s: "vol", n: "Arrivée le 18 jan · bagage en soute pris" }
 ];
 const TKGUIDE = {
  "rc": [
@@ -4233,7 +4233,7 @@ function TripCompanion() {
       /*#__PURE__*/React.createElement("div", { className: "hdr-row" },
         /*#__PURE__*/React.createElement("div", null,
           /*#__PURE__*/React.createElement("h1", { className: "hdr-title" }, "SIN → TPE → 日本"),
-          /*#__PURE__*/React.createElement("p", { className: "hdr-sub" }, "25 déc 2026 → 18 jan 2027 · 2 voyageurs · v19.12j")
+          /*#__PURE__*/React.createElement("p", { className: "hdr-sub" }, "25 déc 2026 → 18 jan 2027 · 2 voyageurs · v19.12l")
         ),
         React.createElement(SoundBtn, null),
         isLive
